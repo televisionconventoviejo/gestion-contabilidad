@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestión de Clientes de Contabilidad</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-hover: #1d4ed8;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+      --danger-bg: #fee2e2;
+      --danger-text: #991b1b;
+      --warning-bg: #fef3c7;
+      --warning-text: #92400e;
+      --info-bg: #e0f2fe;
+      --info-text: #075985;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 16px; }
+    .container { max-width: 1380px; margin: 0 auto; }
+
+    /* Header */
+    header {
+      background: var(--primary);
+      color: white;
+      padding: 18px 24px;
+      border-radius: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    header h1 { font-size: 1.4rem; font-weight: 700; }
+    header p { font-size: 0.85rem; opacity: 0.85; margin-top: 2px; }
+
+    .header-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+    .year-box {
+      background: rgba(255,255,255,0.15);
+      padding: 6px 12px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .year-box label { font-size: 0.85rem; font-weight: 600; }
+    .year-box select, .year-box button {
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .year-box select { background: white; color: var(--primary); }
+    .year-box button { background: #3b82f6; color: white; }
+    .year-box button:hover { background: #2563eb; }
+
+    /* Buttons */
+    .btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.15s;
+    }
+    .btn-primary { background: #2563eb; color: white; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-light { background: white; color: var(--primary); }
+    .btn-light:hover { background: #f8fafc; }
+    .btn-success { background: #16a34a; color: white; }
+    .btn-success:hover { background: #15803d; }
+    .btn-danger { background: #dc2626; color: white; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+
+    /* Stats Bar */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .stat-card {
+      background: var(--card);
+      padding: 14px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .stat-card span { font-size: 0.8rem; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+    .stat-card strong { display: block; font-size: 1.45rem; margin-top: 4px; color: var(--text); }
+    .stat-card.danger strong { color: var(--danger-text); }
+    .stat-card.success strong { color: var(--success-text); }
+    .stat-card.warning strong { color: var(--warning-text); }
+
+    /* Filters Bar */
+    .filters-bar {
+      background: var(--card);
+      padding: 14px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .search-group { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; flex: 1; }
+    .input-control {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      min-width: 210px;
+    }
+    .pill-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .filter-pill {
+      padding: 6px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .filter-pill.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    /* Cutoff Month Control */
+    .cutoff-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: #eff6ff;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+    }
+    .cutoff-bar select {
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid #93c5fd;
+      font-weight: 700;
+      color: #1e3a8a;
+    }
+
+    /* Client Cards */
+    .client-list { display: flex; flex-direction: column; gap: 14px; }
+    .client-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.04);
+    }
+    .client-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+    }
+    .client-title h2 { font-size: 1.15rem; color: var(--primary); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+    .badge-rut { background: #e2e8f0; color: #334155; }
+    .badge-regime { background: var(--info-bg); color: var(--info-text); }
+    .badge-debt { background: var(--danger-bg); color: var(--danger-text); }
+    .badge-ok { background: var(--success-bg); color: var(--success-text); }
+    .badge-tasks { background: var(--warning-bg); color: var(--warning-text); cursor: pointer; }
+
+    .client-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .client-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    /* Months Grid */
+    .months-section-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .months-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 6px;
+    }
+    @media (max-width: 900px) {
+      .months-grid { grid-template-columns: repeat(6, 1fr); }
+    }
+    @media (max-width: 500px) {
+      .months-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .month-btn {
+      padding: 8px 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      text-align: center;
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 700;
+      transition: 0.12s;
+      user-select: none;
+    }
+    .month-btn.pagado {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border-color: #86efac;
+    }
+    .month-btn.pendiente {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border-color: #fca5a5;
+    }
+    .month-btn.futuro {
+      background: #f8fafc;
+      color: #64748b;
+      border-color: #e2e8f0;
+    }
+    .month-btn.exento {
+      background: #e2e8f0;
+      color: #475569;
+      text-decoration: line-through;
+    }
+    .month-btn small { display: block; font-size: 0.68rem; font-weight: 600; margin-top: 2px; }
+
+    /* Expandable Details & Tasks */
+    .drawer {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      display: none;
+    }
+    .drawer.open { display: block; }
+    .details-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      background: #f8fafc;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      font-size: 0.84rem;
+    }
+    .detail-item strong { color: var(--muted); display: block; font-size: 0.74rem; text-transform: uppercase; }
+    .detail-item span { font-weight: 600; color: var(--text); word-break: break-all; }
+    .copy-btn {
+      background: #e2e8f0;
+      border: none;
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 0.72rem;
+      cursor: pointer;
+      margin-left: 6px;
+    }
+    .copy-btn:hover { background: #cbd5e1; }
+
+    /* Tasks inside client */
+    .task-list { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+    .task-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+    .task-item.done {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+      text-decoration: line-through;
+      opacity: 0.75;
+    }
+    .task-add-row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: white;
+      border-radius: 12px;
+      max-width: 780px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2);
+    }
+    .modal h3 { font-size: 1.2rem; color: var(--primary); margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-group label { font-size: 0.8rem; font-weight: 700; color: #334155; }
+    .form-group input, .form-group select, .form-group textarea {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.88rem;
+    }
+    .form-section-title {
+      grid-column: 1 / -1;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: #eff6ff;
+      padding: 6px 10px;
+      border-radius: 6px;
+      margin-top: 6px;
+    }
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: white;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.25s;
+      z-index: 2000;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div>
+      <h1>📊 Gestión de Clientes de Contabilidad</h1>
+      <p>Control de mensualidades, claves tributarias, fichas y contador de tareas pendientes</p>
+    </div>
+    <div class="header-controls">
+      <div class="year-box">
+        <label for="yearSelect">Año:</label>
+        <select id="yearSelect"></select>
+        <button type="button" onclick="addNewYear()" title="Agregar nuevo año">+ Año</button>
+      </div>
+      <button class="btn btn-light" onclick="openClientModal()">+ Nuevo Cliente</button>
+      <button class="btn btn-success" onclick="exportJSON()">💾 Respaldar JSON</button>
+      <label class="btn btn-light" style="cursor:pointer;">
+        📂 Restaurar JSON
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)" />
+      </label>
+      <button class="btn btn-light" onclick="exportCSV()">📑 Exportar CSV</button>
+    </div>
+  </header>
+
+  <!-- Summary Stats -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <span>Clientes Activos</span>
+      <strong id="statClients">0</strong>
+    </div>
+    <div class="stat-card success">
+      <span>Recaudado (<span class="lblYear">2026</span>)</span>
+      <strong id="statCollected">$0</strong>
+    </div>
+    <div class="stat-card danger">
+      <span>Por Cobrar a la Fecha (<span class="lblYear">2026</span>)</span>
+      <strong id="statPendingAmount">$0</strong>
+    </div>
+    <div class="stat-card warning">
+      <span>Tareas Pendientes Totales</span>
+      <strong id="statTasks">0</strong>
+    </div>
+  </div>
+
+  <!-- Filters & Cutoff -->
+  <div class="filters-bar">
+    <div class="search-group">
+      <input type="text" id="searchInput" class="input-control" placeholder="Buscar por nombre, RUT o giro..." oninput="render()" />
+      <select id="regimeFilter" class="input-control" style="min-width: 180px;" onchange="render()">
+        <option value="ALL">Todos los Regímenes</option>
+        <option value="Pro Pyme General (14 D3)">Pro Pyme General (14 D3)</option>
+        <option value="Pro Pyme Transparente (14 D8)">Pro Pyme Transparente (14 D8)</option>
+        <option value="Renta Presunta">Renta Presunta</option>
+        <option value="Régimen General (14 A)">Régimen General (14 A)</option>
+        <option value="Segunda Categoría / Boletas">Segunda Categoría / Boletas</option>
+      </select>
+      <div class="pill-group">
+        <button class="filter-pill active" data-filter="ALL" onclick="setQuickFilter('ALL', this)">Todos</button>
+        <button class="filter-pill" data-filter="DEBT" onclick="setQuickFilter('DEBT', this)">Con Meses Pendientes</button>
+        <button class="filter-pill" data-filter="UP_TO_DATE" onclick="setQuickFilter('UP_TO_DATE', this)">Al Día</button>
+        <button class="filter-pill" data-filter="TASKS" onclick="setQuickFilter('TASKS', this)">Con Tareas Pendientes</button>
+      </div>
+    </div>
+
+    <div class="cutoff-bar">
+      <label for="cutoffMonth">Mes de corte:</label>
+      <select id="cutoffMonth" onchange="saveCutoffAndRender()">
+        <option value="1">Enero</option>
+        <option value="2">Febrero</option>
+        <option value="3">Marzo</option>
+        <option value="4">Abril</option>
+        <option value="5">Mayo</option>
+        <option value="6">Junio</option>
+        <option value="7">Julio</option>
+        <option value="8">Agosto</option>
+        <option value="9">Septiembre</option>
+        <option value="10">Octubre</option>
+        <option value="11">Noviembre</option>
+        <option value="12" selected>Diciembre</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Client List -->
+  <div id="clientList" class="client-list"></div>
+</div>
+
+<!-- Client Modal -->
+<div id="clientModalBackdrop" class="modal-backdrop">
+  <div class="modal">
+    <h3 id="modalTitle">Nuevo Cliente</h3>
+    <form id="clientForm" onsubmit="saveClient(event)">
+      <input type="hidden" id="clientId" />
+      <div class="form-grid">
+        <div class="form-section-title">1. Identificación y Contacto</div>
+        <div class="form-group">
+          <label>RUT Empresa / Cliente *</label>
+          <input type="text" id="fRut" required placeholder="Ej: 76.123.456-7" />
+        </div>
+        <div class="form-group">
+          <label>Razón Social o Nombre *</label>
+          <input type="text" id="fName" required placeholder="Ej: Comercial Los Aromos SpA" />
+        </div>
+        <div class="form-group">
+          <label>Teléfono / WhatsApp</label>
+          <input type="text" id="fPhone" placeholder="+56 9 8765 4321" />
+        </div>
+        <div class="form-group">
+          <label>Correo Electrónico</label>
+          <input type="email" id="fEmail" placeholder="contacto@empresa.cl" />
+        </div>
+        <div class="form-group">
+          <label>Valor Mensualidad ($) *</label>
+          <input type="number" id="fFee" required min="0" step="1000" placeholder="65000" />
+        </div>
+        <div class="form-group">
+          <label>Régimen Tributario</label>
+          <select id="fRegime">
+            <option value="Pro Pyme General (14 D3)">Pro Pyme General (14 D3)</option>
+            <option value="Pro Pyme Transparente (14 D8)">Pro Pyme Transparente (14 D8)</option>
+            <option value="Régimen General (14 A)">Régimen General (14 A)</option>
+            <option value="Renta Presunta">Renta Presunta</option>
+            <option value="Segunda Categoría / Boletas">Segunda Categoría / Boletas</option>
+          </select>
+        </div>
+
+        <div class="form-section-title">2. Claves y Accesos</div>
+        <div class="form-group">
+          <label>Clave SII</label>
+          <input type="text" id="fPassSII" placeholder="Clave portal SII" />
+        </div>
+        <div class="form-group">
+          <label>Clave Previred</label>
+          <input type="text" id="fPassPrevired" placeholder="Clave Previred" />
+        </div>
+        <div class="form-group">
+          <label>Clave Dirección del Trabajo (DT)</label>
+          <input type="text" id="fPassDT" placeholder="Clave Mi DT" />
+        </div>
+        <div class="form-group">
+          <label>Clave Correo / Otra</label>
+          <input type="text" id="fPassOther" placeholder="Otras claves" />
+        </div>
+
+        <div class="form-section-title">3. Datos Adicionales y Representante Legal</div>
+        <div class="form-group">
+          <label>Giro / Actividad Principal</label>
+          <input type="text" id="fGiro" placeholder="Ej: Transporte de carga por carretera" />
+        </div>
+        <div class="form-group">
+          <label>Nombre Representante Legal</label>
+          <input type="text" id="fRepName" placeholder="Nombre completo" />
+        </div>
+        <div class="form-group">
+          <label>RUT Representante Legal</label>
+          <input type="text" id="fRepRut" placeholder="12.345.678-9" />
+        </div>
+        <div class="form-group">
+          <label>ClaveÚnica Representante</label>
+          <input type="text" id="fRepClave" placeholder="ClaveÚnica" />
+        </div>
+        <div class="form-group">
+          <label>Banco / Cuenta</label>
+          <input type="text" id="fBank" placeholder="Ej: BancoEstado Cta Vista" />
+        </div>
+        <div class="form-group">
+          <label>Mutualidad</label>
+          <input type="text" id="fMutual" placeholder="Ej: ACHS / Mutual / ISL" />
+        </div>
+        <div class="form-group">
+          <label>Caja de Compensación</label>
+          <input type="text" id="fCaja" placeholder="Ej: Los Andes / La Araucana / Sin caja" />
+        </div>
+        <div class="form-group" style="grid-column: 1 / -1;">
+          <label>Notas / Observaciones</label>
+          <textarea id="fNotes" rows="2" placeholder="Detalles importantes del cliente..."></textarea>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeClientModal()">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Guardar Cliente</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+  const MONTHS = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+  const STORAGE_KEY = "conta_clientes_app_v1";
+
+  let state = {
+    selectedYear: 2026,
+    years: [2025, 2026, 2027],
+    cutoffMonth: 12,
+    quickFilter: "ALL",
+    clients: []
+  };
+
+  function loadState() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw);
+        state = { ...state, ...parsed };
+      } catch (e) {
+        console.error("Error cargando datos:", e);
+      }
+    } else {
+      // Sample initial data
+      state.clients = [
+        {
+          id: "c1",
+          rut: "76.123.456-7",
+          name: "Comercial Los Aromos SpA",
+          phone: "+56 9 8765 4321",
+          email: "contacto@losaromos.cl",
+          fee: 65000,
+          regime: "Pro Pyme General (14 D3)",
+          passSII: "SII_Aromos26",
+          passPrevired: "Prev_Aromos",
+          passDT: "DT_2026",
+          passOther: "",
+          giro: "Venta al por menor en comercios",
+          repName: "Carlos Muñoz",
+          repRut: "14.222.333-4",
+          repClave: "ClaveUnica26",
+          bank: "Banco de Chile",
+          mutual: "ACHS",
+          caja: "Los Andes",
+          notes: "Enviar resumen F29 antes del día 15.",
+          payments: {
+            2026: ["pagado","pagado","pagado","pagado","pagado","pagado","pagado","pagado","pagado","pagado","pendiente","pendiente"]
+          },
+          tasks: [
+            { id: "t1", text: "Declaración Mensual F29", due: "2026-12-20", done: false },
+            { id: "t2", text: "Revisar notas de crédito en RCV", due: "2026-12-18", done: false },
+            { id: "t3", text: "Pago imposiciones Previred", due: "2026-12-13", done: true }
+          ]
+        },
+        {
+          id: "c2",
+          rut: "77.987.654-3",
+          name: "Transportes Valle Central Ltda.",
+          phone: "+56 9 7654 3210",
+          email: "admin@vallecentral.cl",
+          fee: 90000,
+          regime: "Pro Pyme General (14 D3)",
+          passSII: "SII_Valle99",
+          passPrevired: "Prev_Valle",
+          passDT: "DT_Valle",
+          passOther: "",
+          giro: "Transporte de carga por carretera",
+          repName: "María González",
+          repRut: "11.555.666-7",
+          repClave: "Valle2026*",
+          bank: "BancoEstado",
+          mutual: "Mutual de Seguridad",
+          caja: "La Araucana",
+          notes: "Revisar crédito activo fijo Art. 27 bis.",
+          payments: {
+            2026: ["pagado","pagado","pagado","pagado","pagado","pagado","pagado","pagado","pagado","pagado","pagado","pagado"]
+          },
+          tasks: [
+            { id: "t4", text: "Preparar solicitud Art. 27 bis F3280", due: "2026-12-22", done: false }
+          ]
+        }
+      ];
+      saveState();
+    }
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 2600);
+  }
+
+  function formatCLP(num) {
+    return "$" + (Number(num) || 0).toLocaleString("es-CL");
+  }
+
+  function ensureYearPayments(client, year) {
+    if (!client.payments) client.payments = {};
+    if (!client.payments[year]) {
+      client.payments[year] = Array(12).fill("pendiente");
+    }
+    return client.payments[year];
+  }
+
+  function initYearSelect() {
+    const sel = document.getElementById("yearSelect");
+    sel.innerHTML = "";
+    state.years.sort((a,b) => a - b).forEach(y => {
+      const opt = document.createElement("option");
+      opt.value = y;
+      opt.textContent = y;
+      if (Number(y) === Number(state.selectedYear)) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    sel.onchange = () => {
+      state.selectedYear = Number(sel.value);
+      saveState();
+      render();
+    };
+    document.getElementById("cutoffMonth").value = state.cutoffMonth;
+  }
+
+  function addNewYear() {
+    const input = prompt("Ingresa el año que deseas agregar (ej: 2028):");
+    if (!input) return;
+    const y = parseInt(input.trim(), 10);
+    if (isNaN(y) || y < 2000 || y > 2100) {
+      alert("Por favor ingresa un año válido.");
+      return;
+    }
+    if (!state.years.includes(y)) {
+      state.years.push(y);
+    }
+    state.selectedYear = y;
+    saveState();
+    initYearSelect();
+    render();
+    showToast(`Año ${y} agregado y seleccionado`);
+  }
+
+  function saveCutoffAndRender() {
+    state.cutoffMonth = Number(document.getElementById("cutoffMonth").value);
+    saveState();
+    render();
+  }
+
+  function setQuickFilter(filter, btn) {
+    state.quickFilter = filter;
+    document.querySelectorAll(".filter-pill").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    render();
+  }
+
+  function toggleMonthStatus(clientId, monthIdx) {
+    const client = state.clients.find(c => c.id === clientId);
+    if (!client) return;
+    const arr = ensureYearPayments(client, state.selectedYear);
+    const current = arr[monthIdx];
+    // Cycle: pendiente -> pagado -> exento -> pendiente
+    if (current === "pendiente") arr[monthIdx] = "pagado";
+    else if (current === "pagado") arr[monthIdx] = "exento";
+    else arr[monthIdx] = "pendiente";
+
+    saveState();
+    render();
+  }
+
+  function getClientMetrics(client) {
+    const arr = ensureYearPayments(client, state.selectedYear);
+    let pendingMonths = 0;
+    let paidMonths = 0;
+    for (let i = 0; i < 12; i++) {
+      if (arr[i] === "pagado") paidMonths++;
+      if (i < state.cutoffMonth && arr[i] === "pendiente") {
+        pendingMonths++;
+      }
+    }
+    const debt = pendingMonths * (Number(client.fee) || 0);
+    const collected = paidMonths * (Number(client.fee) || 0);
+    const pendingTasks = (client.tasks || []).filter(t => !t.done).length;
+    return { pendingMonths, paidMonths, debt, collected, pendingTasks };
+  }
+
+  function render() {
+    document.querySelectorAll(".lblYear").forEach(el => el.textContent = state.selectedYear);
+
+    const search = document.getElementById("searchInput").value.toLowerCase().trim();
+    const regime = document.getElementById("regimeFilter").value;
+
+    let totalClients = state.clients.length;
+    let totalCollected = 0;
+    let totalPending = 0;
+    let totalTasks = 0;
+
+    state.clients.forEach(c => {
+      const m = getClientMetrics(c);
+      totalCollected += m.collected;
+      totalPending += m.debt;
+      totalTasks += m.pendingTasks;
+    });
+
+    document.getElementById("statClients").textContent = totalClients;
+    document.getElementById("statCollected").textContent = formatCLP(totalCollected);
+    document.getElementById("statPendingAmount").textContent = formatCLP(totalPending);
+    document.getElementById("statTasks").textContent = totalTasks;
+
+    const listEl = document.getElementById("clientList");
+    listEl.innerHTML = "";
+
+    const filtered = state.clients.filter(c => {
+      const m = getClientMetrics(c);
+      if (search) {
+        const hay = `${c.name} ${c.rut} ${c.giro || ""} ${c.repName || ""}`.toLowerCase();
+        if (!hay.includes(search)) return false;
+      }
+      if (regime !== "ALL" && c.regime !== regime) return false;
+      if (state.quickFilter === "DEBT" && m.pendingMonths === 0) return false;
+      if (state.quickFilter === "UP_TO_DATE" && m.pendingMonths > 0) return false;
+      if (state.quickFilter === "TASKS" && m.pendingTasks === 0) return false;
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      listEl.innerHTML = `<div class="client-card" style="text-align:center; color:var(--muted); padding:32px;">No se encontraron clientes con los filtros actuales.</div>`;
+      return;
+    }
+
+    filtered.forEach(client => {
+      const m = getClientMetrics(client);
+      const arr = ensureYearPayments(client, state.selectedYear);
+
+      const card = document.createElement("div");
+      card.className = "client-card";
+
+      const debtBadge = m.pendingMonths > 0
+        ? `<span class="badge badge-debt">⚠️ ${m.pendingMonths} mes(es) pendiente(s) (${formatCLP(m.debt)})</span>`
+        : `<span class="badge badge-ok">✅ Al día</span>`;
+
+      const taskBadge = `<span class="badge badge-tasks" onclick="toggleDrawer('${client.id}', 'tasks')">📋 ${m.pendingTasks} tarea(s) pendiente(s)</span>`;
+
+      let monthsHtml = "";
+      for (let i = 0; i < 12; i++) {
+        const st = arr[i];
+        let cls = st;
+        let label = "Pendiente";
+        if (st === "pagado") label = "Pagado";
+        else if (st === "exento") label = "Exento";
+        else if (i >= state.cutoffMonth) {
+          cls = "futuro";
+          label = "Por vencer";
+        }
+        monthsHtml += `
+          <div class="month-btn ${cls}" onclick="toggleMonthStatus('${client.id}', ${i})" title="Clic para cambiar estado">
+            ${MONTHS[i]}
+            <small>${label}</small>
+          </div>
+        `;
+      }
+
+      const tasksListHtml = (client.tasks || []).map(t => `
+        <div class="task-item ${t.done ? 'done' : ''}">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; flex:1;">
+            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask('${client.id}', '${t.id}')" />
+            <span><strong>${t.text}</strong> ${t.due ? `<small style="color:var(--muted)">(Vence: ${t.due})</small>` : ''}</span>
+          </label>
+          <button class="btn btn-danger btn-sm" onclick="deleteTask('${client.id}', '${t.id}')">✕</button>
+        </div>
+      `).join("");
+
+      card.innerHTML = `
+        <div class="client-top">
+          <div class="client-title">
+            <h2>
+              ${client.name}
+              <span class="badge badge-rut">${client.rut}</span>
+              <span class="badge badge-regime">${client.regime || 'Sin régimen'}</span>
+              ${debtBadge}
+              ${taskBadge}
+            </h2>
+            <div class="client-meta">
+              <span>📞 ${client.phone || 'Sin teléfono'}</span>
+              <span>✉️ ${client.email || 'Sin correo'}</span>
+              <span>💰 Mensualidad: <strong>${formatCLP(client.fee)}</strong></span>
+              ${client.giro ? `<span>🏢 Giro: ${client.giro}</span>` : ''}
+            </div>
+          </div>
+          <div class="client-actions">
+            <button class="btn btn-outline btn-sm" onclick="toggleDrawer('${client.id}', 'details')">🔑 Claves y Ficha</button>
+            <button class="btn btn-outline btn-sm" onclick="toggleDrawer('${client.id}', 'tasks')">✅ Tareas (${m.pendingTasks})</button>
+            <button class="btn btn-primary btn-sm" onclick="openClientModal('${client.id}')">✏️ Editar</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteClient('${client.id}')">🗑️</button>
+          </div>
+        </div>
+
+        <div class="months-section-title">
+          <span>CONTROL DE MENSUALIDADES — AÑO ${state.selectedYear} (Haz clic en cada mes para cambiar estado)</span>
+        </div>
+        <div class="months-grid">${monthsHtml}</div>
+
+        <!-- Drawer: Claves y Ficha -->
+        <div id="drawer-details-${client.id}" class="drawer">
+          <div class="details-grid">
+            <div class="detail-item">
+              <strong>Clave SII</strong>
+              <span>${client.passSII || '-'} ${client.passSII ? `<button class="copy-btn" onclick="copyText('${client.passSII}')">Copiar</button>` : ''}</span>
+            </div>
+            <div class="detail-item">
+              <strong>Clave Previred</strong>
+              <span>${client.passPrevired || '-'} ${client.passPrevired ? `<button class="copy-btn" onclick="copyText('${client.passPrevired}')">Copiar</button>` : ''}</span>
+            </div>
+            <div class="detail-item">
+              <strong>Clave Dirección del Trabajo</strong>
+              <span>${client.passDT || '-'} ${client.passDT ? `<button class="copy-btn" onclick="copyText('${client.passDT}')">Copiar</button>` : ''}</span>
+            </div>
+            <div class="detail-item">
+              <strong>Otra Clave / Correo</strong>
+              <span>${client.passOther || '-'} ${client.passOther ? `<button class="copy-btn" onclick="copyText('${client.passOther}')">Copiar</button>` : ''}</span>
+            </div>
+            <div class="detail-item">
+              <strong>Representante Legal</strong>
+              <span>${client.repName || '-'} (${client.repRut || 'Sin RUT'})</span>
+            </div>
+            <div class="detail-item">
+              <strong>ClaveÚnica Representante</strong>
+              <span>${client.repClave || '-'} ${client.repClave ? `<button class="copy-btn" onclick="copyText('${client.repClave}')">Copiar</button>` : ''}</span>
+            </div>
+            <div class="detail-item">
+              <strong>Banco / Cuenta</strong>
+              <span>${client.bank || '-'}</span>
+            </div>
+            <div class="detail-item">
+              <strong>Mutualidad / Caja</strong>
+              <span>${client.mutual || '-'} / ${client.caja || '-'}</span>
+            </div>
+            ${client.notes ? `<div class="detail-item" style="grid-column: 1 / -1;"><strong>Observaciones</strong><span>${client.notes}</span></div>` : ''}
+          </div>
+        </div>
+
+        <!-- Drawer: Tareas -->
+        <div id="drawer-tasks-${client.id}" class="drawer">
+          <strong style="font-size:0.85rem; color:var(--primary);">Tareas y Trámites de ${client.name}</strong>
+          <div class="task-list">${tasksListHtml || '<small style="color:var(--muted)">No hay tareas registradas.</small>'}</div>
+          <div class="task-add-row">
+            <input type="text" id="newTaskText-${client.id}" class="input-control" style="flex:1;" placeholder="Nueva tarea (ej: Declarar F29, Enviar liquidaciones)..." />
+            <input type="date" id="newTaskDue-${client.id}" class="input-control" style="min-width:150px;" />
+            <button type="button" class="btn btn-primary btn-sm" onclick="addTask('${client.id}')">+ Agregar Tarea</button>
+          </div>
+        </div>
+      `;
+
+      listEl.appendChild(card);
+    });
+  }
+
+  function toggleDrawer(clientId, type) {
+    const el = document.getElementById(`drawer-${type}-${clientId}`);
+    if (el) el.classList.toggle("open");
+  }
+
+  function copyText(txt) {
+    navigator.clipboard.writeText(txt).then(() => showToast("Clave copiada al portapapeles"));
+  }
+
+  // Tasks
+  function addTask(clientId) {
+    const client = state.clients.find(c => c.id === clientId);
+    if (!client) return;
+    const textEl = document.getElementById(`newTaskText-${clientId}`);
+    const dueEl = document.getElementById(`newTaskDue-${clientId}`);
+    const text = textEl.value.trim();
+    if (!text) return;
+
+    if (!client.tasks) client.tasks = [];
+    client.tasks.push({
+      id: "t_" + Date.now(),
+      text,
+      due: dueEl.value || "",
+      done: false
+    });
+    saveState();
+    render();
+    document.getElementById(`drawer-tasks-${clientId}`).classList.add("open");
+    showToast("Tarea agregada");
+  }
+
+  function toggleTask(clientId, taskId) {
+    const client = state.clients.find(c => c.id === clientId);
+    if (!client) return;
+    const task = (client.tasks || []).find(t => t.id === taskId);
+    if (task) task.done = !task.done;
+    saveState();
+    render();
+    document.getElementById(`drawer-tasks-${clientId}`).classList.add("open");
+  }
+
+  function deleteTask(clientId, taskId) {
+    const client = state.clients.find(c => c.id === clientId);
+    if (!client) return;
+    client.tasks = (client.tasks || []).filter(t => t.id !== taskId);
+    saveState();
+    render();
+    document.getElementById(`drawer-tasks-${clientId}`).classList.add("open");
+  }
+
+  // Client Modal
+  function openClientModal(clientId = null) {
+    const modal = document.getElementById("clientModalBackdrop");
+    const form = document.getElementById("clientForm");
+    form.reset();
+    document.getElementById("clientId").value = clientId || "";
+
+    if (clientId) {
+      const c = state.clients.find(x => x.id === clientId);
+      if (!c) return;
+      document.getElementById("modalTitle").textContent = "Editar Cliente";
+      document.getElementById("fRut").value = c.rut || "";
+      document.getElementById("fName").value = c.name || "";
+      document.getElementById("fPhone").value = c.phone || "";
+      document.getElementById("fEmail").value = c.email || "";
+      document.getElementById("fFee").value = c.fee || 0;
+      document.getElementById("fRegime").value = c.regime || "Pro Pyme General (14 D3)";
+      document.getElementById("fPassSII").value = c.passSII || "";
+      document.getElementById("fPassPrevired").value = c.passPrevired || "";
+      document.getElementById("fPassDT").value = c.passDT || "";
+      document.getElementById("fPassOther").value = c.passOther || "";
+      document.getElementById("fGiro").value = c.giro || "";
+      document.getElementById("fRepName").value = c.repName || "";
+      document.getElementById("fRepRut").value = c.repRut || "";
+      document.getElementById("fRepClave").value = c.repClave || "";
+      document.getElementById("fBank").value = c.bank || "";
+      document.getElementById("fMutual").value = c.mutual || "";
+      document.getElementById("fCaja").value = c.caja || "";
+      document.getElementById("fNotes").value = c.notes || "";
+    } else {
+      document.getElementById("modalTitle").textContent = "Nuevo Cliente";
+    }
+    modal.classList.add("open");
+  }
+
+  function closeClientModal() {
+    document.getElementById("clientModalBackdrop").classList.remove("open");
+  }
+
+  function saveClient(e) {
+    e.preventDefault();
+    const id = document.getElementById("clientId").value;
+    const data = {
+      rut: document.getElementById("fRut").value.trim(),
+      name: document.getElementById("fName").value.trim(),
+      phone: document.getElementById("fPhone").value.trim(),
+      email: document.getElementById("fEmail").value.trim(),
+      fee: Number(document.getElementById("fFee").value) || 0,
+      regime: document.getElementById("fRegime").value,
+      passSII: document.getElementById("fPassSII").value.trim(),
+      passPrevired: document.getElementById("fPassPrevired").value.trim(),
+      passDT: document.getElementById("fPassDT").value.trim(),
+      passOther: document.getElementById("fPassOther").value.trim(),
+      giro: document.getElementById("fGiro").value.trim(),
+      repName: document.getElementById("fRepName").value.trim(),
+      repRut: document.getElementById("fRepRut").value.trim(),
+      repClave: document.getElementById("fRepClave").value.trim(),
+      bank: document.getElementById("fBank").value.trim(),
+      mutual: document.getElementById("fMutual").value.trim(),
+      caja: document.getElementById("fCaja").value.trim(),
+      notes: document.getElementById("fNotes").value.trim()
+    };
+
+    if (id) {
+      const idx = state.clients.findIndex(c => c.id === id);
+      if (idx !== -1) {
+        state.clients[idx] = { ...state.clients[idx], ...data };
+      }
+      showToast("Cliente actualizado");
+    } else {
+      const newClient = {
+        id: "c_" + Date.now(),
+        ...data,
+        payments: {
+          [state.selectedYear]: Array(12).fill("pendiente")
+        },
+        tasks: []
+      };
+      state.clients.push(newClient);
+      showToast("Cliente agregado");
+    }
+
+    saveState();
+    closeClientModal();
+    render();
+  }
+
+  function deleteClient(clientId) {
+    if (!confirm("¿Seguro que deseas eliminar este cliente y todo su historial?")) return;
+    state.clients = state.clients.filter(c => c.id !== clientId);
+    saveState();
+    render();
+    showToast("Cliente eliminado");
+  }
+
+  // Backup & Export
+  function exportJSON() {
+    const dataStr = JSON.stringify(state, null, 2);
+    const blob = new Blob([dataStr], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const today = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `Respaldo_Clientes_Contabilidad_${today}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("Respaldo JSON descargado");
+  }
+
+  function importJSON(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const imported = JSON.parse(e.target.result);
+        if (!imported.clients || !Array.isArray(imported.clients)) {
+          throw new Error("Formato inválido");
+        }
+        state = { ...state, ...imported };
+        saveState();
+        initYearSelect();
+        render();
+        showToast("Respaldo restaurado correctamente");
+      } catch (err) {
+        alert("El archivo seleccionado no es un respaldo válido.");
+      }
+    };
+    reader.readAsText(file);
+    event.target.value = "";
+  }
+
+  function exportCSV() {
+    const year = state.selectedYear;
+    const headers = [
+      "RUT", "Razon Social", "Regimen", "Telefono", "Correo", "Mensualidad",
+      ...MONTHS,
+      "Meses Pendientes", "Deuda Total", "Tareas Pendientes"
+    ];
+
+    const rows = state.clients.map(c => {
+      const m = getClientMetrics(c);
+      const arr = ensureYearPayments(c, year);
+      return [
+        c.rut,
+        `"${(c.name || "").replace(/"/g, '""')}"`,
+        `"${(c.regime || "").replace(/"/g, '""')}"`,
+        `"${(c.phone || "").replace(/"/g, '""')}"`,
+        `"${(c.email || "").replace(/"/g, '""')}"`,
+        c.fee || 0,
+        ...arr,
+        m.pendingMonths,
+        m.debt,
+        m.pendingTasks
+      ].join(";");
+    });
+
+    const csvContent = "﻿" + [headers.join(";"), ...rows].join("
+");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `Reporte_Mensualidades_${year}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast(`Reporte CSV (${year}) descargado`);
+  }
+
+  // Boot
+  loadState();
+  initYearSelect();
+  render();
+</script>
+</body>
+</html>
